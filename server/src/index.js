@@ -3,6 +3,10 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 
+
+import {connectDB} from './config/db.js'
+
+
 const app = express()
 
 app.use(helmet())
@@ -17,4 +21,8 @@ const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
+
+  connectDB().catch((err) => {
+  console.error('DB connection failed:', err)
+})
 })
