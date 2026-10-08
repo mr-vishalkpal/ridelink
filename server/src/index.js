@@ -2,6 +2,7 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import authRouter from './routes/auth.js'
 
 
 import {connectDB} from './config/db.js'
@@ -16,6 +17,8 @@ app.use(express.json())
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
+
+app.use('/api/auth', authRouter)
 
 const PORT = process.env.PORT || 5000
 
