@@ -2,6 +2,7 @@ import {Router} from 'express'
 import bcrypt from 'bcryptjs'
 import User from '../models/User.js'
 import jwt from 'jsonwebtoken'
+import { encrypt } from '../utils/crypto.js'
 
 const router = Router()
 
@@ -24,7 +25,7 @@ router.post('/register', async (req, res) => {
         const user = await User.create({
             name,
             email, passwordHash,
-            phoneEncrypted: phone,
+            phoneEncrypted: encrypt(phone),
             role,
         })
         
