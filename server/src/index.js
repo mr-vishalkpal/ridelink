@@ -3,6 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import authRouter from './routes/auth.js'
+import usersRouter from './routes/users.js'
 
 
 import {connectDB} from './config/db.js'
@@ -19,6 +20,8 @@ app.get('/health', (req, res) => {
 })
 
 app.use('/api/auth', authRouter)
+
+app.use('/api/users', usersRouter)
 
 const PORT = process.env.PORT || 5000
 
