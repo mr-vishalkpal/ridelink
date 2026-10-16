@@ -5,10 +5,11 @@ import User from '../models/User.js'
 import { encrypt } from '../utils/crypto.js'
 import { validate } from '../middleware/validate.js'
 import { registerSchema, loginSchema } from '../validators/auth.js'
+import { loginLimiter, registerLimiter } from '../middleware/rateLimit.js'
 
 const router = Router()
 
-router.post('/register', validate(registerSchema), async (req, res) => {
+router.post('/register', registerLimiter, validate(registerSchema), async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body
 
@@ -39,7 +40,7 @@ router.post('/register', validate(registerSchema), async (req, res) => {
   }
 })
 
-router.post('/login', validate(loginSchema), async (req, res) => {
+router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
   try {
     const { email, password } = req.body
 
