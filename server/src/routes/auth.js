@@ -56,11 +56,9 @@ router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' })
     }
 
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_ACCESS_SECRET,
-      { expiresIn: '15m' }
-    )
+    const token = jwt.sign({ userId: user._id }, process.env.JWT_ACCESS_SECRET, {
+      expiresIn: '15m',
+    })
 
     res.json({
       token,

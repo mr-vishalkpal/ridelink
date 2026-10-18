@@ -5,9 +5,7 @@ import helmet from 'helmet'
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
 
-
-import {connectDB} from './config/db.js'
-
+import { connectDB } from './config/db.js'
 
 const app = express()
 
@@ -29,6 +27,6 @@ app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 
   connectDB().catch((err) => {
-  console.error('DB connection failed:', err)
-})
+    console.error('DB connection failed:', err)
+  })
 })
