@@ -4,14 +4,21 @@ import cors from 'cors'
 import helmet from 'helmet'
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
+import cookieParser from 'cookie-parser'
 
 import { connectDB } from './config/db.js'
 
 const app = express()
 
 app.use(helmet())
-app.use(cors())
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    credentials: true,
+  })
+)
 app.use(express.json())
+app.use(cookieParser())
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })

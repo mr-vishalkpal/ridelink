@@ -9,6 +9,22 @@ import { loginLimiter, registerLimiter } from '../middleware/rateLimit.js'
 
 const router = Router()
 
+function signAccessToken(userId) {
+  return jwt.sign({ userId }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' })
+}
+
+function signRefreshToken(userId) {
+  return jwt.sign({ userId }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' })
+}
+
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  path: '/api/auth',
+}
+
 router.post('/register', registerLimiter, validate(registerSchema), async (req, res) => {
   try {
     const { name, email, password, phone, role } = req.body
@@ -56,12 +72,10 @@ router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' })
     }
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_ACCESS_SECRET, {
-      expiresIn: '15m',
-    })
+    res.cookie('refreshToken', signRefreshToken(user._id), refreshCookieOptions)
 
     res.json({
-      token,
+      token: signAccessToken(user._id),
       user: {
         id: user._id,
         name: user.name,
@@ -73,6 +87,26 @@ router.post('/login', loginLimiter, validate(loginSchema), async (req, res) => {
     console.error(err)
     res.status(500).json({ error: 'Login failed' })
   }
+})
+
+router.post('/refresh', (req, res) => {
+  const token = req.cookies.refreshToken
+
+  if (!token) {
+    return res.status(401).json({ error: 'No refresh token' })
+  }
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_REFRESH_SECRET)
+    res.json({ token: signAccessToken(decoded.userId) })
+  } catch {
+    res.status(401).json({ error: 'Invalid or expired refresh token' })
+  }
+})
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('refreshToken', { path: '/api/auth' })
+  res.json({ message: 'Logged out' })
 })
 
 export default router
