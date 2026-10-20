@@ -5,10 +5,13 @@ import helmet from 'helmet'
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
 import cookieParser from 'cookie-parser'
+import ridesRouter from './routes/rides.js'
 
 import { connectDB } from './config/db.js'
 
 const app = express()
+
+app.use('/api/rides', ridesRouter)
 
 app.use(helmet())
 app.use(
