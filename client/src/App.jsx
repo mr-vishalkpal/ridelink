@@ -1,23 +1,30 @@
-import { useEffect, useState } from 'react'
-
-const API_URL = import.meta.env.VITE_API_URL
+import { Routes, Route, Link } from 'react-router'
+import Home from './pages/Home.jsx'
+import Login from './pages/Login.jsx'
+import Register from './pages/Register.jsx'
 
 function App() {
-  const [status, setStatus] = useState('checking...')
-
-  useEffect(() => {
-    fetch(`${API_URL}/health`)
-      .then((res) => res.json())
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('backend unreachable'))
-  }, [])
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold text-gray-900">RideLink</h1>
-        <p className="mt-2 text-gray-600">Backend status: {status}</p>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+      <nav className="flex gap-4 border-b bg-white px-6 py-4">
+        <Link to="/" className="font-bold text-gray-900">
+          RideLink
+        </Link>
+        <Link to="/login" className="text-gray-600 hover:text-gray-900">
+          Login
+        </Link>
+        <Link to="/register" className="text-gray-600 hover:text-gray-900">
+          Register
+        </Link>
+      </nav>
+
+      <main className="p-6">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Routes>
+      </main>
     </div>
   )
 }
