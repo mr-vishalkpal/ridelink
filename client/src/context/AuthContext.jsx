@@ -30,11 +30,12 @@ export function AuthProvider({ children }) {
     restoreSession()
   }, [])
 
-  async function login(email, password) {
+      async function login(email, password) {
     const { ok, data } = await postJson('/api/auth/login', { email, password })
     if (ok) {
+      const me = await getJson('/api/users/me', data.token)
       setToken(data.token)
-      setUser(data.user)
+      setUser(me.ok ? me.data : data.user)
     }
     return { ok, data }
   }
