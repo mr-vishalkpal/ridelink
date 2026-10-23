@@ -28,6 +28,6 @@ const rideSchema = new mongoose.Schema(
 )
 
 // Speeds up the search-by-route-and-time query we'll build in Week 4-5
-rideSchema.index({ 'origin.address': 1, departureTime: 1 })
+rideSchema.index({ status: 1, departureTime: 1 })
 
 export default mongoose.model('Ride', rideSchema)
