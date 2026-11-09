@@ -2,17 +2,16 @@ import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
+import cookieParser from 'cookie-parser'
+import { connectDB } from './config/db.js'
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
-import cookieParser from 'cookie-parser'
 import ridesRouter from './routes/rides.js'
-
-import { connectDB } from './config/db.js'
+import bookingsRouter from './routes/bookings.js'
 
 const app = express()
 
-app.use('/api/rides', ridesRouter)
-
+// Middleware first: these run in order, for every request
 app.use(helmet())
 app.use(
   cors({
@@ -23,20 +22,22 @@ app.use(
 app.use(express.json())
 app.use(cookieParser())
 
+// Routes come after the middleware they depend on
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
 app.use('/api/auth', authRouter)
-
 app.use('/api/users', usersRouter)
+app.use('/api/rides', ridesRouter)
+app.use('/api/bookings', bookingsRouter)
 
 const PORT = process.env.PORT || 5000
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
+})
 
-  connectDB().catch((err) => {
-    console.error('DB connection failed:', err)
-  })
+connectDB().catch((err) => {
+  console.error('DB connection failed:', err)
 })
