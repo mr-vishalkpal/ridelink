@@ -20,12 +20,12 @@ If you can't explain why a tool or design is in the docs, ask "why this?" until 
 
 ## 2. What is expensive to change vs cheap
 
-| Expensive (think carefully now) | Cheap (change freely later) |
-|---|---|
-| Core database shape (collections and relationships) | Adding or removing a feature |
-| Auth approach (JWT + refresh tokens) | UI screens and styling |
+| Expensive (think carefully now)                                    | Cheap (change freely later)      |
+| ------------------------------------------------------------------ | -------------------------------- |
+| Core database shape (collections and relationships)                | Adding or removing a feature     |
+| Auth approach (JWT + refresh tokens)                               | UI screens and styling           |
 | Which service talks to which (only Express touches DB/ML/Firebase) | Prices, rules, validation limits |
-| Repo structure | Which host we deploy to |
+| Repo structure                                                     | Which host we deploy to          |
 
 This is why we build MVP first. Chat, AI, and verification are **separate layers** on top of the core. They can be added or dropped without breaking booking.
 

@@ -5,9 +5,9 @@ Community ride-sharing platform for daily commuters — MERN + AI/ML matching + 
 ## Project structure
 
 ridelink/
-  client/       React + Vite + Tailwind frontend
-  server/       Express + MongoDB backend
-  ml-service/   Python FastAPI microservice (route matching + fare prediction)
+client/ React + Vite + Tailwind frontend
+server/ Express + MongoDB backend
+ml-service/ Python FastAPI microservice (route matching + fare prediction)
 
 ## Status
 
