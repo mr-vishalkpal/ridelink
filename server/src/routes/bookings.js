@@ -5,6 +5,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { requireRole } from '../middleware/requireRole.js'
 import { validate } from '../middleware/validate.js'
 import { createBookingSchema, objectId } from '../validators/booking.js'
+import Review from '../models/Review.js'
 
 const router = Router()
 const ACTIVE = ['pending', 'confirmed']
@@ -82,10 +83,20 @@ router.get('/me', requireAuth, async (req, res) => {
       })
       .lean()
 
+    // Which of these bookings has this user already reviewed?
+    const reviews = await Review.find({
+      reviewerId: req.userId,
+      bookingId: { $in: bookings.map((b) => b._id) },
+    })
+      .select('bookingId')
+      .lean()
+    const reviewedIds = new Set(reviews.map((r) => String(r.bookingId)))
+
     const result = bookings.map(({ rideId, ...booking }) => {
-      if (!rideId) return { ...booking, ride: null }
+      const reviewed = reviewedIds.has(String(booking._id))
+      if (!rideId) return { ...booking, reviewed, ride: null }
       const { driverId, ...ride } = rideId
-      return { ...booking, ride: { ...ride, driver: driverId } }
+      return { ...booking, reviewed, ride: { ...ride, driver: driverId } }
     })
 
     res.json(result)

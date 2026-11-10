@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getJson, putJson } from '../api.js'
+import ReviewForm from '../components/ReviewForm.jsx'
 
 const ACTIVE = ['pending', 'confirmed']
 
@@ -16,6 +17,7 @@ function MyBookings() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [reviewingId, setReviewingId] = useState(null)
 
   useEffect(() => {
     let cancelled = false
@@ -56,6 +58,12 @@ function MyBookings() {
     } catch {
       setMessage({ type: 'error', text: 'Could not reach the server' })
     }
+  }
+
+  function handleReviewDone() {
+    setReviewingId(null)
+    setMessage({ type: 'success', text: 'Thanks for your review.' })
+    setReloadKey((k) => k + 1)
   }
 
   return (
@@ -112,6 +120,7 @@ function MyBookings() {
                 >
                   {b.status}
                 </span>
+
                 {ACTIVE.includes(b.status) && (
                   <button
                     onClick={() => handleCancel(b._id)}
@@ -120,8 +129,29 @@ function MyBookings() {
                     Cancel
                   </button>
                 )}
+
+                {b.status === 'completed' && b.reviewed && (
+                  <p className="mt-2 text-xs text-gray-500">You reviewed this ride</p>
+                )}
+
+                {b.status === 'completed' && !b.reviewed && reviewingId !== b._id && (
+                  <button
+                    onClick={() => setReviewingId(b._id)}
+                    className="mt-2 block w-full rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
+                  >
+                    Rate
+                  </button>
+                )}
               </div>
             </div>
+
+            {reviewingId === b._id && (
+              <ReviewForm
+                bookingId={b._id}
+                onDone={handleReviewDone}
+                onCancel={() => setReviewingId(null)}
+              />
+            )}
           </li>
         ))}
       </ul>
