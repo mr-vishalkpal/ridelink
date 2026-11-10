@@ -8,6 +8,7 @@ import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
 import ridesRouter from './routes/rides.js'
 import bookingsRouter from './routes/bookings.js'
+import reviewsRouter from './routes/reviews.js'
 
 const app = express()
 
@@ -31,6 +32,7 @@ app.use('/api/auth', authRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/rides', ridesRouter)
 app.use('/api/bookings', bookingsRouter)
+app.use('/api/reviews', reviewsRouter)
 
 const PORT = process.env.PORT || 5000
 

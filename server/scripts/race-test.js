@@ -5,16 +5,23 @@ const API_URL = process.env.API_URL || 'http://localhost:5000'
 const PASSWORD = 'RaceTest#2026'
 
 async function call(method, path, { token, body } = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
-    method,
-    headers: {
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  })
-  const data = await res.json().catch(() => ({}))
-  return { status: res.status, data }
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${API_URL}${path}`, {
+        method,
+        headers: {
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      const data = await res.json().catch(() => ({}))
+      return { status: res.status, data }
+    } catch (err) {
+      if (attempt === 3) throw err
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+    }
+  }
 }
 
 // Logs in; if the test account doesn't exist yet, registers it first

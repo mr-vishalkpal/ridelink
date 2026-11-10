@@ -5,6 +5,8 @@ import { requireRole } from '../middleware/requireRole.js'
 import { validate, validateQuery } from '../middleware/validate.js'
 import { createRideSchema, searchRidesSchema } from '../validators/ride.js'
 import { boundingBox, haversineKm } from '../utils/geo.js'
+import Booking from '../models/Booking.js'
+import { objectId } from '../validators/booking.js'
 
 const router = Router()
 
@@ -87,6 +89,57 @@ router.get('/search', requireAuth, validateQuery(searchRidesSchema), async (req,
   } catch (err) {
     console.error(err)
     res.status(500).json({ error: 'Could not search rides' })
+  }
+})
+
+router.get('/mine', requireAuth, requireRole('driver', 'both'), async (req, res) => {
+  try {
+    const rides = await Ride.find({ driverId: req.userId })
+      .sort({ departureTime: -1 })
+      .limit(100)
+      .lean()
+    res.json(rides)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Could not fetch your rides' })
+  }
+})
+
+router.put('/:id/complete', requireAuth, requireRole('driver', 'both'), async (req, res) => {
+  const id = objectId.safeParse(req.params.id)
+  if (!id.success) {
+    return res.status(400).json({ error: 'Invalid ride id' })
+  }
+
+  try {
+    // Ownership, status and "already departed" are all part of the query
+    const ride = await Ride.findOneAndUpdate(
+      {
+        _id: id.data,
+        driverId: req.userId,
+        status: 'active',
+        departureTime: { $lte: new Date() },
+      },
+      { status: 'completed' },
+      { new: true }
+    )
+
+    if (!ride) {
+      // Work out why, so the message is useful
+      const existing = await Ride.findOne({ _id: id.data, driverId: req.userId })
+      if (!existing) return res.status(404).json({ error: 'Ride not found' })
+      if (existing.status !== 'active') {
+        return res.status(409).json({ error: 'This ride is already completed or cancelled' })
+      }
+      return res.status(409).json({ error: 'You can only complete a ride after it departs' })
+    }
+
+    await Booking.updateMany({ rideId: ride._id, status: 'confirmed' }, { status: 'completed' })
+
+    res.json(ride)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Could not complete ride' })
   }
 })
 
