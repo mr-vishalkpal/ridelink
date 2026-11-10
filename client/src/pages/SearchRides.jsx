@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../context/AuthContext.jsx'
+
 import { getJson, postJson } from '../api.js'
 import { PLACES, placeById } from '../places.js'
 
@@ -13,7 +13,7 @@ function defaultTime() {
 const inputClass = 'mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2'
 
 function SearchRides() {
-  const { token } = useAuth()
+  
   const [form, setForm] = useState({
     from: PLACES[0].id,
     to: PLACES[1].id,
@@ -47,7 +47,7 @@ function SearchRides() {
     })
 
     try {
-      const { ok, data } = await getJson(`/api/rides/search?${params}`, token)
+         const { ok, data } = await getJson(`/api/rides/search?${params}`)
       if (ok) {
         setResults(data)
       } else {
@@ -71,11 +71,10 @@ function SearchRides() {
   async function handleBook(rideId) {
     setMessage(null)
     try {
-      const { ok, data } = await postJson(
-        '/api/bookings',
-        { rideId, seats: Number(form.seats) },
-        token
-      )
+        const { ok, data } = await postJson('/api/bookings', {
+     rideId,
+     seats: Number(form.seats),
+   })
       if (ok) {
         setMessage({ type: 'success', text: `Booked! Fare: ₹${data.fareCharged}` })
         runSearch() // refresh so the seat count updates
