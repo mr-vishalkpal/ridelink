@@ -5,6 +5,7 @@ import Home from './pages/Home.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Profile from './pages/Profile.jsx'
+import SearchRides from './pages/SearchRides.jsx'
 
 function App() {
   const { user, loading, logout } = useAuth()
@@ -19,6 +20,9 @@ function App() {
         <div className="ml-auto flex items-center gap-4">
           {loading ? null : user ? (
             <>
+              <Link to="/rides" className="text-gray-600 hover:text-gray-900">
+                Find rides
+              </Link>
               <Link to="/profile" className="text-gray-600 hover:text-gray-900">
                 Profile
               </Link>
@@ -48,6 +52,7 @@ function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />
+            <Route path="/rides" element={<SearchRides />} />
           </Route>
         </Routes>
       </main>
