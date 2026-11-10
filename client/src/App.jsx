@@ -6,6 +6,7 @@ import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import Profile from './pages/Profile.jsx'
 import SearchRides from './pages/SearchRides.jsx'
+import MyBookings from './pages/MyBookings.jsx'
 
 function App() {
   const { user, loading, logout } = useAuth()
@@ -22,6 +23,9 @@ function App() {
             <>
               <Link to="/rides" className="text-gray-600 hover:text-gray-900">
                 Find rides
+              </Link>
+              <Link to="/bookings" className="text-gray-600 hover:text-gray-900">
+                My bookings
               </Link>
               <Link to="/profile" className="text-gray-600 hover:text-gray-900">
                 Profile
@@ -53,6 +57,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<Profile />} />
             <Route path="/rides" element={<SearchRides />} />
+            <Route path="/bookings" element={<MyBookings />} />
           </Route>
         </Routes>
       </main>
