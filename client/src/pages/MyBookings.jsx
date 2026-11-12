@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getJson, putJson } from '../api.js'
 import ReviewForm from '../components/ReviewForm.jsx'
+import SosButton from '../components/SosButton.jsx'
 
 const ACTIVE = ['pending', 'confirmed']
 
@@ -153,6 +154,8 @@ function MyBookings() {
                 )}
               </div>
             </div>
+            
+            {b.status === 'confirmed' && b.ride && <SosButton rideId={b.ride._id} />}
 
             {reviewingId === b._id && (
               <ReviewForm

@@ -11,10 +11,12 @@ import usersRouter from './routes/users.js'
 import ridesRouter from './routes/rides.js'
 import bookingsRouter from './routes/bookings.js'
 import reviewsRouter from './routes/reviews.js'
+import sosRouter from './routes/sos.js'
 
 const app = express()
 
 // Middleware first: these run in order, for every request
+app.use('/api/sos', sosRouter)
 app.use(helmet())
 app.use(
   cors({
