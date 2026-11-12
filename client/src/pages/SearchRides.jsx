@@ -1,53 +1,104 @@
-import { useState } from 'react'
-
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { getJson, postJson } from '../api.js'
 import { PLACES, placeById } from '../places.js'
-
-function defaultTime() {
-  const d = new Date(Date.now() + 24 * 60 * 60 * 1000)
-  d.setHours(9, 0, 0, 0)
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-}
+import { defaultTime } from '../utils/time.js'
 
 const inputClass = 'mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2'
 
-function SearchRides() {
-  
-  const [form, setForm] = useState({
-    from: PLACES[0].id,
-    to: PLACES[1].id,
-    time: defaultTime(),
-    seats: '1',
+// Reads ?from=&to=&time=&seats= (set by the Home page). Returns null if it is not usable.
+function readQuery(searchParams) {
+  const from = placeById(searchParams.get('from'))
+  const to = placeById(searchParams.get('to'))
+  if (!from || !to) return null
+
+  const time = searchParams.get('time')
+  const seats = searchParams.get('seats')
+
+  return {
+    from: from.id,
+    to: to.id,
+    time: time && !Number.isNaN(new Date(time).getTime()) ? time : defaultTime(),
+    seats: ['1', '2', '3', '4'].includes(seats) ? seats : '1',
     windowMinutes: '60',
+  }
+}
+
+function buildSearchPath(values) {
+  const from = placeById(values.from)
+  const to = placeById(values.to)
+  const params = new URLSearchParams({
+    fromLat: from.lat,
+    fromLng: from.lng,
+    toLat: to.lat,
+    toLng: to.lng,
+    time: new Date(values.time).toISOString(),
+    seats: values.seats,
+    windowMinutes: values.windowMinutes,
   })
+  return `/api/rides/search?${params}`
+}
+
+function SearchRides() {
+  const [searchParams] = useSearchParams()
+  const [initialQuery] = useState(() => readQuery(searchParams))
+  const [form, setForm] = useState(
+    () =>
+      initialQuery ?? {
+        from: PLACES[0].id,
+        to: PLACES[1].id,
+        time: defaultTime(),
+        seats: '1',
+        windowMinutes: '60',
+      }
+  )
   const [results, setResults] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(Boolean(initialQuery))
+
+  // If we arrived from the Home page search, run it straight away
+  useEffect(() => {
+    if (!initialQuery) return undefined
+    let cancelled = false
+
+    async function load() {
+      try {
+        const { ok, data } = await getJson(buildSearchPath(initialQuery))
+        if (cancelled) return
+        if (ok) {
+          setResults(data)
+        } else {
+          setError(data.error || 'Search failed')
+        }
+      } catch {
+        if (!cancelled) setError('Could not reach the server')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+
+    load()
+    return () => {
+      cancelled = true
+    }
+  }, [initialQuery])
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  async function runSearch() {
+  async function runSearch(values = form) {
+    if (Number.isNaN(new Date(values.time).getTime())) {
+      setError('Choose a date and time')
+      return
+    }
+
     setError('')
     setLoading(true)
 
-    const from = placeById(form.from)
-    const to = placeById(form.to)
-    const params = new URLSearchParams({
-      fromLat: from.lat,
-      fromLng: from.lng,
-      toLat: to.lat,
-      toLng: to.lng,
-      time: new Date(form.time).toISOString(),
-      seats: form.seats,
-      windowMinutes: form.windowMinutes,
-    })
-
     try {
-         const { ok, data } = await getJson(`/api/rides/search?${params}`)
+      const { ok, data } = await getJson(buildSearchPath(values))
       if (ok) {
         setResults(data)
       } else {
@@ -71,10 +122,10 @@ function SearchRides() {
   async function handleBook(rideId) {
     setMessage(null)
     try {
-        const { ok, data } = await postJson('/api/bookings', {
-     rideId,
-     seats: Number(form.seats),
-   })
+      const { ok, data } = await postJson('/api/bookings', {
+        rideId,
+        seats: Number(form.seats),
+      })
       if (ok) {
         setMessage({ type: 'success', text: `Booked! Fare: ₹${data.fareCharged}` })
         runSearch() // refresh so the seat count updates
@@ -88,7 +139,7 @@ function SearchRides() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900">Find a ride</h1>
+      <h1 className="text-2xl font-bold text-brand-800">Find a ride</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium text-gray-700">
@@ -152,7 +203,7 @@ function SearchRides() {
         <button
           type="submit"
           disabled={loading}
-          className="self-end rounded-md bg-gray-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="self-end rounded-md bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-600 disabled:opacity-50"
         >
           {loading ? 'Searching...' : 'Search'}
         </button>
@@ -160,13 +211,17 @@ function SearchRides() {
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       {message && (
-        <p className={`mt-4 text-sm ${message.type === 'success' ? 'text-green-700' : 'text-red-600'}`}>
+        <p
+          className={`mt-4 text-sm ${message.type === 'success' ? 'text-green-700' : 'text-red-600'}`}
+        >
           {message.text}
         </p>
       )}
 
       {results && results.length === 0 && (
-        <p className="mt-6 text-gray-600">No rides match. Try more flexibility or a different time.</p>
+        <p className="mt-6 text-gray-600">
+          No rides match. Try more flexibility or a different time.
+        </p>
       )}
 
       <ul className="mt-6 space-y-3">
@@ -198,11 +253,11 @@ function SearchRides() {
               </div>
 
               <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">₹{ride.pricePerSeat}</p>
+                <p className="text-lg font-bold text-brand-800">₹{ride.pricePerSeat}</p>
                 <p className="text-xs text-gray-500">per seat</p>
                 <button
                   onClick={() => handleBook(ride._id)}
-                  className="mt-2 rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
+                  className="mt-2 rounded-md bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-600"
                 >
                   Book
                 </button>
