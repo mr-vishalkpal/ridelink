@@ -121,6 +121,15 @@ function MyBookings() {
                   {b.status}
                 </span>
 
+                {b.ride && ['confirmed', 'completed'].includes(b.status) && (
+  <Link
+    to={`/rides/${b.ride._id}/chat`}
+    className="mt-2 block w-full rounded-md border border-gray-300 px-3 py-1.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+  >
+    Chat
+  </Link>
+)}
+
                 {ACTIVE.includes(b.status) && (
                   <button
                     onClick={() => handleCancel(b._id)}

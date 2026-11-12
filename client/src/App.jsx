@@ -7,6 +7,7 @@ import Register from './pages/Register.jsx'
 import Profile from './pages/Profile.jsx'
 import SearchRides from './pages/SearchRides.jsx'
 import MyBookings from './pages/MyBookings.jsx'
+  import ChatRoom from './pages/ChatRoom.jsx'
 
 function App() {
   const { user, loading, logout } = useAuth()
@@ -58,6 +59,7 @@ function App() {
             <Route path="/profile" element={<Profile />} />
             <Route path="/rides" element={<SearchRides />} />
             <Route path="/bookings" element={<MyBookings />} />
+              <Route path="/rides/:id/chat" element={<ChatRoom />} />
           </Route>
         </Routes>
       </main>

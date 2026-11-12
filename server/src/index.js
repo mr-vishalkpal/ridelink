@@ -1,9 +1,11 @@
 import 'dotenv/config'
+import http from 'node:http'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import { connectDB } from './config/db.js'
+import { initSocket } from './socket.js'
 import authRouter from './routes/auth.js'
 import usersRouter from './routes/users.js'
 import ridesRouter from './routes/rides.js'
@@ -36,7 +38,10 @@ app.use('/api/reviews', reviewsRouter)
 
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT, () => {
+const server = http.createServer(app)
+initSocket(server)
+
+server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })
 

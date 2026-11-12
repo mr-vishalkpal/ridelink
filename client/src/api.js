@@ -61,3 +61,4 @@ async function request(method, path, body) {
 export const postJson = (path, body) => request('POST', path, body)
 export const getJson = (path) => request('GET', path)
 export const putJson = (path, body) => request('PUT', path, body)
+export const getAccessToken = () => accessToken
