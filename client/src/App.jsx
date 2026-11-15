@@ -10,6 +10,7 @@ import Profile from './pages/Profile.jsx'
 import SearchRides from './pages/SearchRides.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import ChatRoom from './pages/ChatRoom.jsx'
+import SosTrack from './pages/SosTrack.jsx'
 
 function App() {
   return (
@@ -24,6 +25,9 @@ function App() {
           <Route element={<PageContainer />}>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+
+            {/* Public: a trusted contact opens this without an account */}
+            <Route path="/sos/track/:token" element={<SosTrack />} />
 
             <Route element={<ProtectedRoute />}>
               <Route path="/profile" element={<Profile />} />

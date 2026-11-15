@@ -72,19 +72,22 @@ function SosTrack() {
                 Last location: {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
               </p>
               <p className="mt-1 text-gray-600">
-                Updated {new Date(info.updatedAt).toLocaleTimeString('en-IN', { timeStyle: 'medium' })}
+                Updated{' '}
+                {new Date(info.updatedAt).toLocaleTimeString('en-IN', { timeStyle: 'medium' })}
               </p>
               <a
                 href={osmUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block rounded-md bg-gray-900 px-3 py-1.5 font-medium text-white"
+                className="mt-3 inline-block rounded-md bg-brand-700 px-3 py-1.5 font-medium text-white"
               >
                 Open in OpenStreetMap
               </a>
             </div>
           ) : (
-            <p className="mt-3 text-sm text-gray-700">Waiting for their phone to send a location...</p>
+            <p className="mt-3 text-sm text-gray-700">
+              Waiting for their phone to send a location...
+            </p>
           )}
 
           <a

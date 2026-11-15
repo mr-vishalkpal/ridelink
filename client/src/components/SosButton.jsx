@@ -142,10 +142,7 @@ function SosButton({ rideId }) {
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <a
-          href="tel:112"
-          className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-bold text-white"
-        >
+        <a href="tel:112" className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-bold text-white">
           Call 112
         </a>
         <button

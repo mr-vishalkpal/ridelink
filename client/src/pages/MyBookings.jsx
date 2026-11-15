@@ -69,7 +69,7 @@ function MyBookings() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-gray-900">My bookings</h1>
+      <h1 className="text-2xl font-bold text-brand-800">My bookings</h1>
 
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       {message && (
@@ -85,7 +85,7 @@ function MyBookings() {
       {bookings && bookings.length === 0 && (
         <p className="mt-6 text-gray-600">
           No bookings yet.{' '}
-          <Link to="/rides" className="font-medium text-gray-900 underline">
+          <Link to="/rides" className="font-medium text-brand-700 underline">
             Find a ride
           </Link>
         </p>
@@ -123,13 +123,13 @@ function MyBookings() {
                 </span>
 
                 {b.ride && ['confirmed', 'completed'].includes(b.status) && (
-  <Link
-    to={`/rides/${b.ride._id}/chat`}
-    className="mt-2 block w-full rounded-md border border-gray-300 px-3 py-1.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
-  >
-    Chat
-  </Link>
-)}
+                  <Link
+                    to={`/rides/${b.ride._id}/chat`}
+                    className="mt-2 block w-full rounded-md border border-gray-300 px-3 py-1.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    Chat
+                  </Link>
+                )}
 
                 {ACTIVE.includes(b.status) && (
                   <button
@@ -147,14 +147,14 @@ function MyBookings() {
                 {b.status === 'completed' && !b.reviewed && reviewingId !== b._id && (
                   <button
                     onClick={() => setReviewingId(b._id)}
-                    className="mt-2 block w-full rounded-md bg-gray-900 px-3 py-1.5 text-sm font-medium text-white"
+                    className="mt-2 block w-full rounded-md bg-brand-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-600"
                   >
                     Rate
                   </button>
                 )}
               </div>
             </div>
-            
+
             {b.status === 'confirmed' && b.ride && <SosButton rideId={b.ride._id} />}
 
             {reviewingId === b._id && (
