@@ -13,8 +13,8 @@ function Profile() {
   const { user } = useAuth()
 
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold text-gray-900">Your profile</h1>
+    <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-bold text-brand-800">Your profile</h1>
 
       <dl className="mt-6 space-y-3">
         <Row label="Name">{user.name}</Row>

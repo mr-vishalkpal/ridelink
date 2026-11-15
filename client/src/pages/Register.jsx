@@ -47,14 +47,45 @@ function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold text-gray-900">Create your account</h1>
+    <div className="mx-auto max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-bold text-brand-800">Create your account</h1>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        <Field label="Name" name="name" value={form.name} onChange={handleChange} error={errors.name} autoComplete="name" />
-        <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} autoComplete="email" />
-        <Field label="Password" name="password" type="password" value={form.password} onChange={handleChange} error={errors.password} autoComplete="new-password" />
-        <Field label="Phone (10 digits)" name="phone" type="tel" value={form.phone} onChange={handleChange} error={errors.phone} autoComplete="tel" />
+        <Field
+          label="Name"
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          error={errors.email}
+          autoComplete="email"
+        />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          error={errors.password}
+          autoComplete="new-password"
+        />
+        <Field
+          label="Phone (10 digits)"
+          name="phone"
+          type="tel"
+          value={form.phone}
+          onChange={handleChange}
+          error={errors.phone}
+          autoComplete="tel"
+        />
 
         <div>
           <label htmlFor="role" className="block text-sm font-medium text-gray-700">
@@ -79,7 +110,7 @@ function Register() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-gray-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="w-full rounded-md bg-brand-700 px-4 py-2 font-medium text-white hover:bg-brand-600 disabled:opacity-50"
         >
           {loading ? 'Creating account...' : 'Register'}
         </button>
@@ -87,7 +118,7 @@ function Register() {
 
       <p className="mt-4 text-sm text-gray-600">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-gray-900 underline">
+        <Link to="/login" className="font-medium text-brand-700 underline">
           Login
         </Link>
       </p>

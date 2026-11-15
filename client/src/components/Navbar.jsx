@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
 
@@ -14,71 +15,153 @@ function Logo() {
   )
 }
 
-const linkClass = ({ isActive }) =>
-  `text-sm font-medium ${isActive ? 'text-brand-700' : 'text-gray-600 hover:text-brand-700'}`
+const SITE_LINKS = [
+  { to: '/', label: 'Home', end: true },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/#safety', label: 'Safety' },
+]
 
-const plainLink = 'text-sm font-medium text-gray-600 hover:text-brand-700'
+const ctaClass =
+  'rounded-md bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-500'
+
+// One link, styled for the top bar or for the phone menu
+function NavItem({ item, mobile = false, onClick }) {
+  const base = mobile ? 'block py-2 text-base font-medium' : 'text-sm font-medium'
+
+  if (item.href) {
+    return (
+      <a
+        href={item.href}
+        onClick={onClick}
+        className={`${base} text-gray-600 hover:text-brand-700`}
+      >
+        {item.label}
+      </a>
+    )
+  }
+
+  return (
+    <NavLink
+      to={item.to}
+      end={item.end}
+      onClick={onClick}
+      className={({ isActive }) =>
+        `${base} ${isActive ? 'text-brand-700' : 'text-gray-600 hover:text-brand-700'}`
+      }
+    >
+      {item.label}
+    </NavLink>
+  )
+}
 
 function Navbar() {
   const { user, loading, logout } = useAuth()
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
+  const accountLinks = loading
+    ? []
+    : user
+      ? [
+          { to: '/bookings', label: 'My bookings' },
+          { to: '/profile', label: 'Profile' },
+        ]
+      : [
+          { to: '/login', label: 'Login' },
+          { to: '/register', label: 'Sign up' },
+        ]
+
+  const cta = user
+    ? { to: '/rides', label: 'Find a ride' }
+    : { to: '/register', label: 'Find or offer a ride' }
+
+  function handleLogout() {
+    close()
+    logout()
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
       <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-        <Link to="/">
+        <Link to="/" onClick={close}>
           <Logo />
         </Link>
 
         <div className="hidden items-center gap-6 md:flex">
-          <NavLink to="/" end className={linkClass}>
-            Home
-          </NavLink>
-          <a href="/#how-it-works" className={plainLink}>
-            How it works
-          </a>
-          <a href="/#safety" className={plainLink}>
-            Safety
-          </a>
+          {SITE_LINKS.map((item) => (
+            <NavItem key={item.label} item={item} />
+          ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-3 sm:gap-4">
-          {loading ? null : user ? (
+        <div className="ml-auto hidden items-center gap-4 md:flex">
+          {accountLinks.map((item) => (
+            <NavItem key={item.label} item={item} />
+          ))}
+          {user ? (
             <>
-              <NavLink to="/bookings" className={linkClass}>
-                My bookings
-              </NavLink>
-              <NavLink to="/profile" className={linkClass}>
-                Profile
-              </NavLink>
               <span className="hidden text-sm text-gray-600 lg:inline">Hi, {user.name}</span>
-              <button onClick={logout} className={plainLink}>
+              <button
+                onClick={handleLogout}
+                className="text-sm font-medium text-gray-600 hover:text-brand-700"
+              >
                 Logout
               </button>
-              <Link
-                to="/rides"
-                className="rounded-md bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-500"
-              >
-                Find a ride
-              </Link>
             </>
-          ) : (
-            <>
-              <NavLink to="/login" className={linkClass}>
-                Login
-              </NavLink>
-              <NavLink to="/register" className={linkClass}>
-                Sign up
-              </NavLink>
-              <Link
-                to="/register"
-                className="rounded-md bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-500"
-              >
-                Find or offer a ride
-              </Link>
-            </>
+          ) : null}
+          {!loading && (
+            <Link to={cta.to} className={ctaClass}>
+              {cta.label}
+            </Link>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="ml-auto rounded-md p-2 text-gray-700 hover:bg-gray-100 md:hidden"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+          </svg>
+        </button>
       </nav>
+
+      {open && (
+        <div className="border-t border-gray-100 px-4 pb-4 md:hidden">
+          <div className="flex flex-col">
+            {SITE_LINKS.map((item) => (
+              <NavItem key={item.label} item={item} mobile onClick={close} />
+            ))}
+            {accountLinks.map((item) => (
+              <NavItem key={item.label} item={item} mobile onClick={close} />
+            ))}
+            {user ? (
+              <button
+                onClick={handleLogout}
+                className="py-2 text-left text-base font-medium text-gray-600"
+              >
+                Logout
+              </button>
+            ) : null}
+          </div>
+
+          {!loading && (
+            <Link to={cta.to} onClick={close} className={`${ctaClass} mt-3 block text-center`}>
+              {cta.label}
+            </Link>
+          )}
+        </div>
+      )}
     </header>
   )
 }
