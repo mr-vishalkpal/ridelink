@@ -16,7 +16,6 @@ import sosRouter from './routes/sos.js'
 const app = express()
 
 // Middleware first: these run in order, for every request
-app.use('/api/sos', sosRouter)
 app.use(helmet())
 app.use(
   cors({
@@ -37,6 +36,7 @@ app.use('/api/users', usersRouter)
 app.use('/api/rides', ridesRouter)
 app.use('/api/bookings', bookingsRouter)
 app.use('/api/reviews', reviewsRouter)
+app.use('/api/sos', sosRouter)
 
 const PORT = process.env.PORT || 5000
 

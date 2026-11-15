@@ -71,21 +71,28 @@ const update = (token, id, body) => call('PUT', `/api/sos/${id}/location`, { tok
 const resolve = (token, id) => call('PUT', `/api/sos/${id}/resolve`, { token })
 
 check('no token is rejected (401)', (await trigger(undefined, { rideId })).status === 401)
+const stranger = await trigger(rider2.token, { rideId })
+check('a user who is not on the ride gets 404', stranger.status === 404)
+if (stranger.status !== 404) console.log('      got:', stranger.status, JSON.stringify(stranger.data))
+const badLat = await trigger(rider1.token, { rideId, lat: 95, lng: 80 })
 check(
-  'a user who is not on the ride gets 404',
-  (await trigger(rider2.token, { rideId })).status === 404
+  'invalid coordinates are rejected (400), naming the lat field',
+  badLat.status === 400 && badLat.data.details?.some((d) => d.field === 'lat')
 )
+const halfPair = await trigger(rider1.token, { rideId, lat: 26.8 })
 check(
-  'invalid coordinates are rejected (400)',
-  (await trigger(rider1.token, { rideId, lat: 95, lng: 80 })).status === 400
-)
-check(
-  'lat without lng is rejected (400)',
-  (await trigger(rider1.token, { rideId, lat: 26.8 })).status === 400
+  'lat without lng is rejected (400) with a clear message',
+  halfPair.status === 400 &&
+    halfPair.data.details?.some((d) => d.message.includes('both lat and lng'))
 )
 
 const first = await trigger(rider1.token, { rideId, lat: 26.8467, lng: 80.9462 })
 check('the rider raises an alert (201) and gets a link token', first.status === 201 && Boolean(first.data.linkToken))
+if (first.status !== 201) {
+  console.log('      got:', first.status, JSON.stringify(first.data))
+  console.log('Stopping here: the later checks depend on this alert.')
+  process.exit(1)
+}
 
 const again = await trigger(rider1.token, { rideId })
 check('pressing again returns the same alert, not a second one', again.data.id === first.data.id)
