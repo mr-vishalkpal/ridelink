@@ -46,3 +46,12 @@ export const sosTrackLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many requests. Please try again shortly.' },
 })
+
+export const requestCreateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  keyGenerator: (req) => String(req.userId),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many ride requests. Please try again later.' },
+})

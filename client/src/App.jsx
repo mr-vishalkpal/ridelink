@@ -11,6 +11,9 @@ import SearchRides from './pages/SearchRides.jsx'
 import MyBookings from './pages/MyBookings.jsx'
 import ChatRoom from './pages/ChatRoom.jsx'
 import SosTrack from './pages/SosTrack.jsx'
+import PostRide from './pages/PostRide.jsx'
+import RideRequests from './pages/RideRequests.jsx'
+import MyPosts from './pages/MyPosts.jsx'
 
 function App() {
   return (
@@ -34,6 +37,9 @@ function App() {
               <Route path="/rides" element={<SearchRides />} />
               <Route path="/bookings" element={<MyBookings />} />
               <Route path="/rides/:id/chat" element={<ChatRoom />} />
+              <Route path="/post-ride" element={<PostRide />} />
+              <Route path="/requests" element={<RideRequests />} />
+              <Route path="/my-posts" element={<MyPosts />} />
             </Route>
           </Route>
         </Routes>

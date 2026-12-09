@@ -24,17 +24,12 @@ const SITE_LINKS = [
 const ctaClass =
   'rounded-md bg-accent-600 px-4 py-2 text-sm font-semibold text-white hover:bg-accent-500'
 
-// One link, styled for the top bar or for the phone menu
 function NavItem({ item, mobile = false, onClick }) {
   const base = mobile ? 'block py-2 text-base font-medium' : 'text-sm font-medium'
 
   if (item.href) {
     return (
-      <a
-        href={item.href}
-        onClick={onClick}
-        className={`${base} text-gray-600 hover:text-brand-700`}
-      >
+      <a href={item.href} onClick={onClick} className={`${base} text-gray-600 hover:text-brand-700`}>
         {item.label}
       </a>
     )
@@ -63,6 +58,9 @@ function Navbar() {
     ? []
     : user
       ? [
+          { to: '/post-ride', label: 'Post a ride' },
+          ...(user.role === 'rider' ? [] : [{ to: '/requests', label: 'Requests' }]),
+          { to: '/my-posts', label: 'My posts' },
           { to: '/bookings', label: 'My bookings' },
           { to: '/profile', label: 'Profile' },
         ]
@@ -71,9 +69,7 @@ function Navbar() {
           { to: '/register', label: 'Sign up' },
         ]
 
-  const cta = user
-    ? { to: '/rides', label: 'Find a ride' }
-    : { to: '/register', label: 'Find or offer a ride' }
+  const cta = user ? { to: '/rides', label: 'Find a ride' } : { to: '/register', label: 'Find or offer a ride' }
 
   function handleLogout() {
     close()
@@ -87,23 +83,22 @@ function Navbar() {
           <Logo />
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
-          {SITE_LINKS.map((item) => (
-            <NavItem key={item.label} item={item} />
-          ))}
-        </div>
+        {!user && (
+          <div className="hidden items-center gap-6 lg:flex">
+            {SITE_LINKS.map((item) => (
+              <NavItem key={item.label} item={item} />
+            ))}
+          </div>
+        )}
 
-        <div className="ml-auto hidden items-center gap-4 md:flex">
+        <div className="ml-auto hidden items-center gap-4 lg:flex">
           {accountLinks.map((item) => (
             <NavItem key={item.label} item={item} />
           ))}
           {user ? (
             <>
-              <span className="hidden text-sm text-gray-600 lg:inline">Hi, {user.name}</span>
-              <button
-                onClick={handleLogout}
-                className="text-sm font-medium text-gray-600 hover:text-brand-700"
-              >
+              <span className="hidden text-sm text-gray-600 xl:inline">Hi, {user.name}</span>
+              <button onClick={handleLogout} className="text-sm font-medium text-gray-600 hover:text-brand-700">
                 Logout
               </button>
             </>
@@ -120,24 +115,16 @@ function Navbar() {
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="ml-auto rounded-md p-2 text-gray-700 hover:bg-gray-100 md:hidden"
+          className="ml-auto rounded-md p-2 text-gray-700 hover:bg-gray-100 lg:hidden"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-6 w-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
           </svg>
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-gray-100 px-4 pb-4 md:hidden">
+        <div className="border-t border-gray-100 px-4 pb-4 lg:hidden">
           <div className="flex flex-col">
             {SITE_LINKS.map((item) => (
               <NavItem key={item.label} item={item} mobile onClick={close} />
@@ -146,10 +133,7 @@ function Navbar() {
               <NavItem key={item.label} item={item} mobile onClick={close} />
             ))}
             {user ? (
-              <button
-                onClick={handleLogout}
-                className="py-2 text-left text-base font-medium text-gray-600"
-              >
+              <button onClick={handleLogout} className="py-2 text-left text-base font-medium text-gray-600">
                 Logout
               </button>
             ) : null}
