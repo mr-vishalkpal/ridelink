@@ -13,6 +13,7 @@ import {
 } from '../validators/request.js'
 import { objectId } from '../validators/booking.js'
 import { boundingBox, haversineKm } from '../utils/geo.js'
+import { notify } from '../utils/notify.js'
 
 const router = Router()
 const MAX_OPEN_REQUESTS = 5
@@ -260,6 +261,13 @@ router.post(
           { _id: request._id },
           { rideId: ride._id, bookingId: booking._id }
         )
+
+        await notify(request.riderId, {
+          type: 'request_accepted',
+          title: 'A driver accepted your request',
+          body: `${String(req.user.name).split(' ')[0]} will drive you from ${request.origin.address} to ${request.destination.address}. You are booked at ₹${booking.fareCharged}.`,
+          link: '/bookings',
+        })
 
         return res.status(201).json({
           requestId: request._id,

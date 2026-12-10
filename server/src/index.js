@@ -13,6 +13,7 @@ import bookingsRouter from './routes/bookings.js'
 import reviewsRouter from './routes/reviews.js'
 import sosRouter from './routes/sos.js'
 import requestsRouter from './routes/requests.js'
+import notificationsRouter from './routes/notifications.js'
 
 const app = express()
 
@@ -39,6 +40,7 @@ app.use('/api/bookings', bookingsRouter)
 app.use('/api/reviews', reviewsRouter)
 app.use('/api/sos', sosRouter)
 app.use('/api/requests', requestsRouter)
+app.use('/api/notifications', notificationsRouter)
 
 const PORT = process.env.PORT || 5000
 

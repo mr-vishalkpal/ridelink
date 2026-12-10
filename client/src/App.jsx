@@ -14,6 +14,7 @@ import SosTrack from './pages/SosTrack.jsx'
 import PostRide from './pages/PostRide.jsx'
 import RideRequests from './pages/RideRequests.jsx'
 import MyPosts from './pages/MyPosts.jsx'
+import Notifications from './pages/Notifications.jsx'
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
               <Route path="/post-ride" element={<PostRide />} />
               <Route path="/requests" element={<RideRequests />} />
               <Route path="/my-posts" element={<MyPosts />} />
+              <Route path="/notifications" element={<Notifications />} />
             </Route>
           </Route>
         </Routes>

@@ -55,3 +55,12 @@ export const requestCreateLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many ride requests. Please try again later.' },
 })
+
+export const notificationsLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 120,
+  keyGenerator: (req) => String(req.userId),
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please slow down.' },
+})

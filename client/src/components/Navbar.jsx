@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
+import NotificationBell from './NotificationBell.jsx'
 
 function Logo() {
   return (
@@ -95,6 +96,7 @@ function Navbar() {
           {accountLinks.map((item) => (
             <NavItem key={item.label} item={item} />
           ))}
+          {user && <NotificationBell />}
           {user ? (
             <>
               <span className="hidden text-sm text-gray-600 xl:inline">Hi, {user.name}</span>
@@ -110,17 +112,20 @@ function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          className="ml-auto rounded-md p-2 text-gray-700 hover:bg-gray-100 lg:hidden"
-        >
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
-          </svg>
-        </button>
+        <div className="ml-auto flex items-center gap-1 lg:hidden">
+          {user && <NotificationBell />}
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="rounded-md p-2 text-gray-700 hover:bg-gray-100"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
+            </svg>
+          </button>
+        </div>
       </nav>
 
       {open && (

@@ -1,12 +1,13 @@
 import { Router } from 'express'
+import Booking from '../models/Booking.js'
 import Ride from '../models/Ride.js'
 import { requireAuth } from '../middleware/auth.js'
 import { requireRole } from '../middleware/requireRole.js'
 import { validate, validateQuery } from '../middleware/validate.js'
 import { createRideSchema, searchRidesSchema } from '../validators/ride.js'
-import { boundingBox, haversineKm } from '../utils/geo.js'
-import Booking from '../models/Booking.js'
 import { objectId } from '../validators/booking.js'
+import { boundingBox, haversineKm } from '../utils/geo.js'
+import { notifyMany } from '../utils/notify.js'
 
 const router = Router()
 
@@ -37,7 +38,7 @@ router.post(
   }
 )
 
-// Must stay above any future '/:id' route, or Express would treat "search" as an id
+// Must stay above any '/:id' route, or Express would treat "search" as an id
 router.get('/search', requireAuth, validateQuery(searchRidesSchema), async (req, res) => {
   try {
     const { fromLat, fromLng, toLat, toLng, time, seats, radiusKm, windowMinutes } =
@@ -80,7 +81,9 @@ router.get('/search', requireAuth, validateQuery(searchRidesSchema), async (req,
           driver: driverId,
           originDistanceKm: Number(originKm.toFixed(2)),
           destinationDistanceKm: Number(destKm.toFixed(2)),
-          timeDiffMinutes: Math.round(Math.abs(ride.departureTime.getTime() - time.getTime()) / 60000),
+          timeDiffMinutes: Math.round(
+            Math.abs(ride.departureTime.getTime() - time.getTime()) / 60000
+          ),
         }
       })
       .sort((a, b) => totalKm(a) - totalKm(b) || a.timeDiffMinutes - b.timeDiffMinutes)
@@ -134,7 +137,26 @@ router.put('/:id/complete', requireAuth, requireRole('driver', 'both'), async (r
       return res.status(409).json({ error: 'You can only complete a ride after it departs' })
     }
 
-    await Booking.updateMany({ rideId: ride._id, status: 'confirmed' }, { status: 'completed' })
+    // Mark the confirmed bookings completed, and ask each rider to leave a review
+    const confirmed = await Booking.find({ rideId: ride._id, status: 'confirmed' })
+      .select('_id riderId')
+      .lean()
+
+    if (confirmed.length > 0) {
+      await Booking.updateMany(
+        { _id: { $in: confirmed.map((b) => b._id) }, status: 'confirmed' },
+        { status: 'completed' }
+      )
+      await notifyMany(
+        confirmed.map((b) => b.riderId),
+        {
+          type: 'ride_completed',
+          title: 'Ride completed',
+          body: `Your ride from ${ride.origin.address} to ${ride.destination.address} is complete. How was it? Rate your driver.`,
+          link: '/bookings',
+        }
+      )
+    }
 
     res.json(ride)
   } catch (err) {

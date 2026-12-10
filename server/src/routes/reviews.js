@@ -6,6 +6,7 @@ import User from '../models/User.js'
 import { requireAuth } from '../middleware/auth.js'
 import { validate } from '../middleware/validate.js'
 import { createReviewSchema } from '../validators/review.js'
+import { notify } from '../utils/notify.js'
 
 const router = Router()
 
@@ -51,6 +52,14 @@ router.post('/', requireAuth, validate(createReviewSchema), async (req, res) => 
       { _id: revieweeId },
       { avgRating: Math.round(stats.avg * 100) / 100, ratingCount: stats.count }
     )
+
+    const me = await User.findById(req.userId).select('name').lean()
+    await notify(revieweeId, {
+      type: 'review_received',
+      title: 'New review',
+      body: `${String(me?.name || 'Someone').split(' ')[0]} gave you ${rating} star${rating === 1 ? '' : 's'}.`,
+      link: '/profile',
+    })
 
     res.status(201).json({ message: 'Review saved' })
   } catch (err) {
